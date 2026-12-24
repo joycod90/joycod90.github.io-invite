@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Séance Feu de Camp — OBR</title>
 
@@ -12,25 +12,18 @@
 
 <style>
   :root {
-    --gold:    #C9A84C;
+    --gold: #C9A84C;
     --gold-lt: #E8C97A;
-    --cream:   #F5ECD7;
-    --ink:     #0E0C09;
-    --muted:   rgba(245, 236, 215, 0.45);
+    --cream: #F5ECD7;
+    --ink: #0E0C09;
+    --muted: rgba(245, 236, 215, 0.48);
+    --ease-ritual: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  *, *::before, *::after {
-    box-sizing: border-box;
-    margin: 0; padding: 0;
-  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-  html {
-    height: 100%;
-    background: var(--ink);
-  }
-
-  body {
-    min-height: 100vh;
+  html, body {
+    min-height: 100dvh;
     background: var(--ink);
     font-family: 'Montserrat', sans-serif;
     color: var(--cream);
@@ -39,38 +32,20 @@
     align-items: center;
     padding: 0 0 60px;
     overflow-x: hidden;
-    opacity: 0;
-    animation: fadeIn 1.2s ease 0.2s forwards;
   }
 
+  body {
+    opacity: 0;
+    animation: fadeIn 1s ease 0.15s forwards;
+  }
   @keyframes fadeIn { to { opacity: 1; } }
 
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    opacity: 0.035;
-    pointer-events: none;
-    z-index: 0;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    background-size: 200px;
-  }
-
-  /* ── Header ── */
   .sigil {
     width: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
     padding: 48px 20px 24px;
-    position: relative;
-    z-index: 1;
-    animation: slideDown 1s ease 0.5s both;
-  }
-
-  @keyframes slideDown {
-    from { opacity: 0; transform: translateY(-12px); }
-    to   { opacity: 1; transform: translateY(0); }
   }
 
   .sigil-line {
@@ -80,12 +55,7 @@
     margin-bottom: 16px;
   }
 
-  .sigil-icon {
-    font-size: 1.6rem;
-    letter-spacing: 0.2em;
-    margin-bottom: 14px;
-    opacity: 0.9;
-  }
+  .sigil-icon { font-size: 1.6rem; margin-bottom: 14px; }
 
   .event-name {
     font-family: 'Cormorant Garamond', serif;
@@ -94,8 +64,6 @@
     letter-spacing: 0.14em;
     text-align: center;
     color: var(--gold-lt);
-    text-shadow: 0 0 40px rgba(201, 168, 76, 0.3);
-    line-height: 1.15;
   }
 
   .event-sub {
@@ -109,401 +77,266 @@
   .rule {
     width: min(80vw, 280px);
     height: 1px;
-    margin: 6px auto 0;
-    z-index: 1;
-    position: relative;
     background: linear-gradient(90deg, transparent, var(--gold), transparent);
     opacity: 0.5;
   }
 
-  /* ── Image invitation ── */
   .invitation-wrap {
     position: relative;
-    z-index: 1;
     width: min(88vw, 380px);
     margin: 28px auto 0;
-    animation: revealUp 1s ease 0.9s both;
-  }
-
-  @keyframes revealUp {
-    from { opacity: 0; transform: translateY(20px); }
-    to   { opacity: 1; transform: translateY(0); }
   }
 
   .invitation-wrap::before {
     content: '';
     position: absolute;
     inset: -1px;
-    border: 1px solid rgba(201, 168, 76, 0.35);
-    border-radius: 2px;
+    border: 1px solid rgba(201,168,76,0.35);
     pointer-events: none;
     z-index: 2;
   }
 
-  .corner {
-    position: absolute;
-    width: 14px;
-    height: 14px;
-    border-color: var(--gold);
-    border-style: solid;
-    opacity: 0.7;
-    z-index: 3;
-  }
-  .corner.tl { top: -4px; left: -4px;  border-width: 1px 0 0 1px; }
-  .corner.tr { top: -4px; right: -4px; border-width: 1px 1px 0 0; }
-  .corner.bl { bottom: -4px; left: -4px;  border-width: 0 0 1px 1px; }
-  .corner.br { bottom: -4px; right: -4px; border-width: 0 1px 1px 0; }
-
-  .invitation-wrap img {
+  /* Fondu d'entrée 0 -> 1 sur l'image d'invitation */
+  #invitationImg {
     width: 100%;
     display: block;
-    border-radius: 1px;
+    opacity: 0;
+    transition: opacity 0.85s var(--ease-ritual);
   }
+  #invitationImg.loaded { opacity: 1; }
 
   .caption {
     font-family: 'Cormorant Garamond', serif;
     font-style: italic;
-    font-weight: 300;
     font-size: clamp(0.8rem, 3vw, 0.95rem);
     letter-spacing: 0.18em;
     color: var(--muted);
     text-align: center;
     margin-top: 16px;
-    animation: revealUp 1s ease 1.2s both;
-    position: relative;
-    z-index: 1;
   }
 
-  /* ── Infos événement ── */
   .event-details {
     display: flex;
     flex-direction: column;
     gap: 10px;
     width: min(88vw, 380px);
     margin: 28px auto 0;
-    position: relative;
-    z-index: 1;
-    animation: revealUp 1s ease 1.4s both;
   }
 
   .detail-row {
     display: flex;
-    align-items: flex-start;
     gap: 14px;
     padding: 12px 16px;
     background: rgba(255,255,255,0.03);
-    border: 1px solid rgba(201,168,76,0.12);
+    border: 1px solid rgba(201,168,76,0.14);
     border-radius: 2px;
   }
 
-  .detail-icon {
-    font-size: 1rem;
-    opacity: 0.7;
-    flex-shrink: 0;
-    margin-top: 1px;
-  }
-
-  .detail-text {
-    font-size: 0.78rem;
-    letter-spacing: 0.06em;
-    color: var(--cream);
-    opacity: 0.75;
-    line-height: 1.6;
-  }
-
+  .detail-text { font-size: 0.78rem; color: rgba(245,236,215,0.8); line-height: 1.6; }
   .detail-text strong {
     display: block;
-    font-weight: 500;
     font-size: 0.72rem;
     letter-spacing: 0.18em;
     text-transform: uppercase;
     color: var(--gold);
-    opacity: 1;
     margin-bottom: 2px;
   }
 
-  /* ── Bouton calendrier ── */
-  .cal-wrap {
+  .cal-wrap, .secret-wrap {
     width: min(88vw, 380px);
-    margin: 24px auto 0;
-    position: relative;
-    z-index: 1;
-    animation: revealUp 1s ease 1.6s both;
+    margin: 20px auto 0;
   }
 
-  .cal-btn {
+  .cal-btn, .secret-btn {
     width: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 10px;
-    padding: 15px 24px;
+    padding: 14px 24px;
     background: transparent;
-    border: 1px solid var(--gold);
     border-radius: 2px;
-    color: var(--gold-lt);
-    font-family: 'Montserrat', sans-serif;
-    font-size: 0.72rem;
-    font-weight: 400;
-    letter-spacing: 0.25em;
-    text-transform: uppercase;
     cursor: pointer;
     text-decoration: none;
-    transition: background 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
-    position: relative;
-    overflow: hidden;
+    transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
   }
 
-  .cal-btn::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: var(--gold);
-    opacity: 0;
-    transition: opacity 0.3s ease;
-  }
-
-  .cal-btn:hover::before,
-  .cal-btn:active::before { opacity: 0.08; }
-
-  .cal-btn:hover,
-  .cal-btn:active { box-shadow: 0 0 24px rgba(201,168,76,0.2); }
-
-  .cal-btn span, .cal-icon {
-    position: relative;
-    z-index: 1;
-  }
-
-  .cal-icon { font-size: 1rem; }
-
-  /* ── Bouton secret 🤫 ── */
-  .secret-wrap {
-    width: min(88vw, 380px);
-    margin: 10px auto 0;
-    position: relative;
-    z-index: 1;
-    animation: revealUp 1s ease 1.75s both;
+  .cal-btn {
+    border: 1px solid var(--gold);
+    color: var(--gold-lt);
+    font-size: 0.72rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
   }
 
   .secret-btn {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 12px 24px;
-    background: transparent;
-    border: 1px solid rgba(201,168,76,0.15);
-    border-radius: 2px;
-    cursor: pointer;
-    font-size: 1.4rem;
-    letter-spacing: 0.1em;
-    transition: border-color 0.3s ease, background 0.3s ease;
-    -webkit-tap-highlight-color: transparent;
+    border: 1px solid rgba(201,168,76,0.18);
+    font-size: 1.35rem;
   }
 
-  .secret-btn:hover,
-  .secret-btn:active {
-    border-color: rgba(201,168,76,0.35);
-    background: rgba(201,168,76,0.04);
+  :is(.cal-btn, .secret-btn):focus-visible {
+    outline: 1px solid var(--gold-lt);
+    outline-offset: 3px;
   }
 
-  /* ── Panneau message secret ── */
   #secretPanel {
     width: min(88vw, 380px);
     margin: 0 auto;
-    position: relative;
-    z-index: 1;
     max-height: 0;
     overflow: hidden;
-    transition: max-height 0.7s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.5s ease;
     opacity: 0;
+    transform: translateY(-6px);
+    transition: max-height 0.55s var(--ease-ritual), opacity 0.38s ease, transform 0.45s var(--ease-ritual);
   }
-
-  #secretPanel.open {
-    max-height: 1200px;
-    opacity: 1;
-  }
+  #secretPanel.open { max-height: 1400px; opacity: 1; transform: translateY(0); }
 
   .secret-inner {
     margin-top: 10px;
     padding: 20px 18px;
-    background: rgba(201,168,76,0.04);
-    border: 1px solid rgba(201,168,76,0.18);
+    background: rgba(201,168,76,0.05);
+    border: 1px solid rgba(201,168,76,0.2);
     border-radius: 2px;
-    text-align: left;
-  }
-
-  .secret-inner p {
+    white-space: pre-line;
     font-size: 0.8rem;
     line-height: 1.85;
-    color: rgba(245, 236, 215, 0.72);
-    letter-spacing: 0.03em;
-    white-space: pre-line;
+    color: rgba(245,236,215,0.78);
   }
 
-  .secret-inner .secret-sig {
+  .secret-sig {
     margin-top: 16px;
     font-family: 'Cormorant Garamond', serif;
     font-style: italic;
-    font-size: 0.85rem;
     color: var(--gold);
-    opacity: 0.8;
-    letter-spacing: 0.08em;
-  }
-
-  /* ── Pied de page ── */
-  .footer-line {
-    width: 1px;
-    height: 28px;
-    background: linear-gradient(to bottom, var(--gold), transparent);
-    margin: 40px auto 0;
-    opacity: 0.35;
-    position: relative;
-    z-index: 1;
-    animation: revealUp 1s ease 1.95s both;
   }
 </style>
 </head>
-
 <body>
-
   <div class="sigil">
     <div class="sigil-line"></div>
     <div class="sigil-icon">🔥🌿</div>
-    <h1 class="event-name">Séance Feu de Camp</h1>
-    <p class="event-sub">8 Mai 2026 — Chez Adèle</p>
+    <h1 class="event-name" id="eventName">Séance Feu de Camp</h1>
+    <p class="event-sub" id="eventSub">8 Mai 2026 — Chez Adèle</p>
   </div>
 
   <div class="rule"></div>
 
   <div class="invitation-wrap">
-    <div class="corner tl"></div>
-    <div class="corner tr"></div>
-    <div class="corner bl"></div>
-    <div class="corner br"></div>
-    <img src="invitation.jpg" alt="Séance Feu de Camp OBR" />
+    <img id="invitationImg" src="invitation.png" alt="Séance Feu de Camp OBR">
   </div>
+  <p class="caption" id="caption">Invitation officielle</p>
 
-  <p class="caption">Invitation officielle</p>
-
-  <div class="event-details">
-    <div class="detail-row">
-      <span class="detail-icon">🗓</span>
-      <div class="detail-text">
-        <strong>Programme</strong>
-        17h00 — BBQ 🍗🥩<br>
-        18h00 — Verre de l'amitié 🍻<br>
-        19h30 — Gaudeamus
-      </div>
-    </div>
-    <div class="detail-row">
-      <span class="detail-icon">📍</span>
-      <div class="detail-text">
-        <strong>Lieu</strong>
-        Chez Adèle<br>
-        Rue Pierre Joseph Redouté 1<br>
-        1348 Ottignies-Louvain-la-Neuve
-      </div>
-    </div>
-  </div>
+  <div class="event-details" id="details"></div>
 
   <div class="cal-wrap">
-    <a class="cal-btn" id="calBtn" href="#" target="_blank" rel="noopener">
-      <span class="cal-icon">＋</span>
-      <span>Ajouter au calendrier</span>
+    <a class="cal-btn" id="calBtn" href="#" download="seance-feu-de-camp-obr.ics">
+      <span>＋ Ajouter au calendrier</span>
     </a>
   </div>
 
-  <!-- Bouton secret -->
   <div class="secret-wrap">
-    <button class="secret-btn" id="secretBtn" aria-expanded="false">🤫</button>
+    <button class="secret-btn" id="secretBtn" type="button" aria-expanded="false" aria-label="Afficher le message secret">🤫</button>
   </div>
 
-  <!-- Panneau message secret -->
   <div id="secretPanel" aria-hidden="true">
     <div class="secret-inner">
-      <p>YO! AMAKURU?
-Petit bilan (ou ce qu'il en reste)
-
-D'abord, on vous dit merci d'être venus aux séances et aux divers événements de l'Ordre cette année. Après le rush du Banquet, on peut enfin confirmer que ça s'est passé dans le "débordement" total. L'alcool pleuvait sur nos visages comme la mousson sur Cotonou, et le traiteur ? Ah, il nous a GÂTÉ ! On n'a que des bons retours pour l'instant... Parce que là, les souvenirs sont plus flous que photo prise avec le gsm de Marie-Aimée après une séance.
-
-Ce 1er mai aura lieu une corona pour Accueillir 2 personnes — Etienne Camer et grand voyageur 🇨🇲, et Nadia Tunisienne et spécialiste en couscous Royal à ses heures perdues, ce sera à la salle de la grande ducale à LLN, dans l'après-midi !
-
-📅 L'Ultime Rendez-vous
-
-Ensuite, je viens vers vous pour annoncer la toute dernière séance de l'année académique, le vendredi 08/05.
-⚠️ ATTENTION ⚠️
-Elle ne se passera PAS au Psycho, mais à l'ADELE contrairement à ce qui était écrit dans le "Save the Date" de janvier (OUI, JANVIER ! Adolphe, tu croyais que je sortais cette réunion de ma case de marabout ou quoi ? Eh bien non, mon frère. Il fallait l'enregistrer dans ton Adolphone. Et ramène nous le colis d'ailleurs) !
-
-Verre de l'amitié à 18h pétante 🍻 Gaudeamus à 19h30.
-On vous connaît les africains alors pour vous motiver à arriver à l'heure je vous propose un petit BBQ à partir de 17h dans la pelouse de l'ADELE pour se sustenter au soleil avant de se détruire dans la pénombre ! 🍗🥩🍤
-
-RÉCAP :
-📍 Chez Adèle : Rue Pierre Joseph Redouté 1, 1348 Ottignies-Louvain-la-Neuve
-📅 08/05
-🕠 17h BBQ, 18h Verre de l'amitié, 19h30 Gaudeamus</p>
-      <p class="secret-sig">Pour le Comité,
-Andy USHER Hajayandi
-Grand gourou de vos rêves les plus fous
-USVCFBRIRO 🌴🐆☀️🐆🌴
-
-p.s. : De rien pour cette précieuse minute perdue à lire that long ASS post, vous la récupérerez jamais.</p>
+      <div id="secretBody"></div>
+      <div class="secret-sig" id="secretSig"></div>
     </div>
   </div>
 
-  <div class="footer-line"></div>
-
 <script>
-  // ── Calendrier .ics ─────────────────────────────────────
-  // BBQ démarre à 17h CEST = 15h UTC le 08/05
-  // Fin estimée après Gaudeamus ~23h CEST = 21h UTC
-  const event = {
-    title:       "Séance Feu de Camp OBR 🔥🌿",
-    start:       "20260508T150000Z",   // 17h00 CEST = 15h00 UTC
-    end:         "20260508T210000Z",   // 23h00 CEST = 21h00 UTC
-    location:    "Rue Pierre Joseph Redouté 1, 1348 Ottignies-Louvain-la-Neuve",
-    description: "17h BBQ 🍗 — 18h Verre de l'amitié 🍻 — 19h30 Gaudeamus"
+  const EVENT_URL = "./events/feu-de-camp-2026-05-08.json";
+  const img = document.getElementById("invitationImg");
+
+  function revealImage() {
+    requestAnimationFrame(() => img.classList.add("loaded"));
+  }
+  if (img.complete && img.naturalWidth > 0) revealImage();
+  else img.addEventListener("load", revealImage, { once: true });
+
+  function renderDetails(rows) {
+    const container = document.getElementById("details");
+    container.innerHTML = "";
+    rows.forEach(row => {
+      const div = document.createElement("div");
+      div.className = "detail-row";
+      const lines = (row.lines || []).map(l => l.replace(/</g, "&lt;")).join("<br>");
+      div.innerHTML = `<span>${row.icon || "•"}</span><div class="detail-text"><strong>${row.label}</strong>${lines}</div>`;
+      container.appendChild(div);
+    });
+  }
+
+  let currentBlobUrl = null;
+  function buildIcs(cal) {
+    if (currentBlobUrl) URL.revokeObjectURL(currentBlobUrl);
+    const ics = [
+      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//OBR//FR", "BEGIN:VEVENT",
+      `DTSTART:${cal.startUtc}`, `DTEND:${cal.endUtc}`,
+      `SUMMARY:${cal.title}`, `LOCATION:${cal.location}`, `DESCRIPTION:${cal.description}`,
+      "STATUS:CONFIRMED", "END:VEVENT", "END:VCALENDAR"
+    ].join("\r\n");
+    const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+    currentBlobUrl = URL.createObjectURL(blob);
+    const btn = document.getElementById("calBtn");
+    btn.href = currentBlobUrl;
+    btn.download = cal.filename || "evenement-obr.ics";
+  }
+
+  window.addEventListener("pagehide", () => {
+    if (currentBlobUrl) URL.revokeObjectURL(currentBlobUrl);
+  });
+
+  const fallbackDetails = [
+    { icon: "🗓", label: "Programme", lines: ["17h00 — BBQ 🍗🥩", "18h00 — Verre de l'amitié 🍻", "19h30 — Gaudeamus"] },
+    { icon: "📍", label: "Lieu", lines: ["Chez Adèle", "Rue Pierre Joseph Redouté 1", "1348 Ottignies-Louvain-la-Neuve"] }
+  ];
+  const fallbackCal = {
+    title: "Séance Feu de Camp OBR 🔥🌿",
+    startUtc: "20260508T150000Z",
+    endUtc: "20260508T210000Z",
+    location: "Rue Pierre Joseph Redouté 1, 1348 Ottignies-Louvain-la-Neuve",
+    description: "17h BBQ 🍗 — 18h Verre de l'amitié 🍻 — 19h30 Gaudeamus",
+    filename: "seance-feu-de-camp-obr.ics"
   };
 
-  const ics = [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//OBR//FR",
-    "BEGIN:VEVENT",
-    `DTSTART:${event.start}`,
-    `DTEND:${event.end}`,
-    `SUMMARY:${event.title}`,
-    `LOCATION:${event.location}`,
-    `DESCRIPTION:${event.description}`,
-    "STATUS:CONFIRMED",
-    "END:VEVENT",
-    "END:VCALENDAR"
-  ].join("\r\n");
+  renderDetails(fallbackDetails);
+  buildIcs(fallbackCal);
 
-  const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
-  const url  = URL.createObjectURL(blob);
-  document.getElementById("calBtn").href     = url;
-  document.getElementById("calBtn").download = "seance-feu-de-camp-obr.ics";
+  fetch(EVENT_URL)
+    .then(r => r.ok ? r.json() : null)
+    .then(data => {
+      if (!data) return;
+      document.title = `${data.title || "Invitation"} — OBR`;
+      document.getElementById("eventName").textContent = data.title || "Invitation";
+      document.getElementById("eventSub").textContent = data.subtitle || "";
+      document.getElementById("caption").textContent = data.caption || "Invitation officielle";
+      if (data.media?.invitation) img.src = data.media.invitation;
+      if (Array.isArray(data.details)) renderDetails(data.details);
+      if (data.calendar) buildIcs(data.calendar);
+      if (data.secretRef) {
+        return fetch(new URL(data.secretRef, new URL(EVENT_URL, window.location.href)).href)
+          .then(r => r.ok ? r.json() : null)
+          .catch(() => null);
+      }
+      return null;
+    })
+    .then(secret => {
+      if (!secret || secret.enabled === false) return;
+      document.getElementById("secretBody").textContent = secret.body || "";
+      document.getElementById("secretSig").textContent = secret.signature || "";
+    })
+    .catch(() => {});
 
-  // ── Bouton secret 🤫 ────────────────────────────────────
-  const secretBtn   = document.getElementById("secretBtn");
+  const secretBtn = document.getElementById("secretBtn");
   const secretPanel = document.getElementById("secretPanel");
-  let   isOpen      = false;
+  let isOpen = false;
 
   secretBtn.addEventListener("click", () => {
     isOpen = !isOpen;
     secretPanel.classList.toggle("open", isOpen);
-    secretBtn.setAttribute("aria-expanded", isOpen);
-    secretPanel.setAttribute("aria-hidden",  !isOpen);
-
-    // Scroll doux vers le panneau à l'ouverture
-    if (isOpen) {
-      setTimeout(() => {
-        secretPanel.scrollIntoView({ behavior: "smooth", block: "start" });
-      }, 150);
-    }
+    secretBtn.setAttribute("aria-expanded", String(isOpen));
+    secretPanel.setAttribute("aria-hidden", String(!isOpen));
   });
 </script>
-
 </body>
 </html>
