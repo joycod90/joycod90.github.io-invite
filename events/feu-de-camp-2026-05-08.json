@@ -1,0 +1,50 @@
+{
+  "id": "feu-de-camp-2026-05-08",
+  "title": "Séance Feu de Camp",
+  "subtitle": "8 Mai 2026 — Chez Adèle",
+  "caption": "Invitation officielle",
+  "redirectUrl": "./invitation.html",
+  "countdownSec": 7,
+  "secretRef": "./feu-de-camp-2026-05-08.secret.json",
+  "media": {
+    "gateAudio": "jingle.mp3",
+    "background": "bg.jpg",
+    "invitation": "invitation.png"
+  },
+  "theme": {
+    "ink": "#0E0C09",
+    "gold": "#C9A84C",
+    "goldLight": "#E8C97A",
+    "cream": "#F5ECD7",
+    "waxOverlayOpacity": 0.62,
+    "audioFadeOutMs": 400
+  },
+  "details": [
+    {
+      "icon": "🗓",
+      "label": "Programme",
+      "lines": [
+        "17h00 — BBQ 🍗🥩",
+        "18h00 — Verre de l'amitié 🍻",
+        "19h30 — Gaudeamus"
+      ]
+    },
+    {
+      "icon": "📍",
+      "label": "Lieu",
+      "lines": [
+        "Chez Adèle",
+        "Rue Pierre Joseph Redouté 1",
+        "1348 Ottignies-Louvain-la-Neuve"
+      ]
+    }
+  ],
+  "calendar": {
+    "title": "Séance Feu de Camp OBR 🔥🌿",
+    "startUtc": "20260508T150000Z",
+    "endUtc": "20260508T210000Z",
+    "location": "Rue Pierre Joseph Redouté 1, 1348 Ottignies-Louvain-la-Neuve",
+    "description": "17h BBQ 🍗 — 18h Verre de l'amitié 🍻 — 19h30 Gaudeamus",
+    "filename": "seance-feu-de-camp-obr.ics"
+  }
+}
